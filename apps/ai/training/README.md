@@ -25,7 +25,7 @@ labeled *.jsonl ──split──▶ train / validation / test (+ manifest.json 
 | ---------------------------------------- | --------------------------------------------------------------------------- |
 | `src/acms_ai/training/`                  | The package: `cli`, `dataset`, `splitting`, `trainer`, `scoring`, `metrics`, `thresholds`, `evaluation` |
 | `training/configs/chinese-roberta.toml`  | Default configuration (model, training, data, evaluation)                   |
-| `training/data/raw/<label>/<category>.jsonl` | Labeled dataset, one file per label and category (git-ignored)         |
+| `training/data/raw/<label>/<category>.jsonl` | Labeled dataset, one file per label and category (versioned)            |
 | `training/data/splits/`                  | Frozen splits (git-ignored)                                                 |
 | `training/models/`                       | Optional local copy of the base model (git-ignored)                         |
 | `training/outputs/<run>/`                | One folder per run: model, checkpoints, config, thresholds, reports (git-ignored) |

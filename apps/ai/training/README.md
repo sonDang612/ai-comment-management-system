@@ -25,7 +25,8 @@ labeled *.jsonl ──split──▶ train / validation / test (+ manifest.json 
 | ---------------------------------------- | --------------------------------------------------------------------------- |
 | `src/acms_ai/training/`                  | The package: `cli`, `dataset`, `splitting`, `trainer`, `scoring`, `metrics`, `thresholds`, `evaluation` |
 | `training/configs/chinese-roberta.toml`  | Default configuration (model, training, data, evaluation)                   |
-| `training/data/`                         | Your datasets and splits (git-ignored)                                      |
+| `training/data/raw/<label>/<category>.jsonl` | Labeled dataset, one file per label and category (git-ignored)         |
+| `training/data/splits/`                  | Frozen splits (git-ignored)                                                 |
 | `training/models/`                       | Optional local copy of the base model (git-ignored)                         |
 | `training/outputs/<run>/`                | One folder per run: model, checkpoints, config, thresholds, reports (git-ignored) |
 
@@ -93,11 +94,13 @@ Do not put passwords, IPs or other personal data in the files (docs 5.3.1). Pred
 ```bash
 cd apps/ai
 python -m acms_ai.training split \
-  --input training/data/raw/export_2026_05.jsonl \
-  --input training/data/raw/export_2026_06.jsonl \
-  --output-dir training/data/splits/v1 \
+  $(for file in training/data/raw/*/*.jsonl; do printf -- '--input %s ' "$file"; done) \
+  --output-dir training/data/splits/v2 \
   --seed 42
 ```
+
+Each file under `training/data/raw/` holds one `label` + `category` pair (for example
+`raw/invalid/privacy.jsonl`), so new records go into the file that matches their labels.
 
 What the split guarantees (leakage prevention):
 

@@ -549,3 +549,5 @@
 {"comment_id": "syn-01130", "site_code": "synthetic", "content": "test55test55test55test55test55", "label": "invalid", "category": "spam"}
 {"comment_id": "syn-01397", "site_code": "synthetic", "content": "路过看看路过看看路过看看路过看看路过看看路过看看路过看看路过看看路过看看路过看看。", "label": "invalid", "category": "spam"}
 {"comment_id": "tl-33205915", "site_code": "taolun666", "content": "鸡鸡鸡鸡鸡鸡铲装", "label": "invalid", "category": "spam"}
+{"comment_id": "tl-32729872", "site_code": "taolun666", "content": "中中中中中中中中中中中中中中中中中中中中中中中\n中中中中中中中中中中三中三中中中中中中中中中中\n中中中中中中中中中中中中中中中中中中中中中中中", "label": "invalid", "category": "spam"}
+{"comment_id": "rej9-02254", "site_code": "taolun666", "content": "中中中中中中中中中中中中中中中中中中中中中中中", "label": "invalid", "category": "spam"}

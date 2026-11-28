@@ -14,6 +14,7 @@ from acms_ai.training.labels import (
 )
 from acms_ai.training.model_loading import label_mappings, load_trained_classifier
 from acms_ai.training.run import RunDirectory
+from acms_ai.training.text import normalize_model_input
 
 
 @dataclass(frozen=True)
@@ -68,7 +69,7 @@ class ClassifierScorer:
         import torch
 
         encoded = self._tokenizer(
-            list(contents),
+            [normalize_model_input(content) for content in contents],
             truncation=True,
             max_length=self._max_length,
             padding=True,

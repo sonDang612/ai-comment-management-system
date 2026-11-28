@@ -3,6 +3,7 @@ import type { AiCommentAnalysisRequest } from '@acms/shared';
 import { ServiceUnavailableException } from '../../../common/errors/app.exception.js';
 import type { TeiClient } from '../../../infrastructure/tei/tei.client.js';
 import type { CommentAnalysisResult, CommentAnalyzer } from './comment-analyzer.js';
+import { normalizeModelInput } from './model-input.js';
 import {
   isTwoHeadModel,
   MAX_INPUT_CHARS,
@@ -18,7 +19,7 @@ export class ClassifierCommentAnalyzer implements CommentAnalyzer {
   constructor(private readonly tei: TeiClient) {}
 
   async analyze(request: AiCommentAnalysisRequest): Promise<CommentAnalysisResult> {
-    const input = Array.from(request.content).slice(0, MAX_INPUT_CHARS).join('');
+    const input = Array.from(normalizeModelInput(request.content)).slice(0, MAX_INPUT_CHARS).join('');
     const scores = await this.tei.predictLogits(input);
     const prediction = predictFromLogits(scores);
     if (!prediction) {

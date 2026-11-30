@@ -123,19 +123,19 @@ export function CommentTable() {
     {
       key: "label",
       title: t.columns.label,
-      width: 170,
+      width: 130,
       render: (_, row) => (isSkeletonRow(row) ? tagSkeleton : <LabelPrediction comment={row} />),
     },
     {
       key: "category",
       title: t.columns.category,
-      width: 170,
+      width: 130,
       render: (_, row) => (isSkeletonRow(row) ? tagSkeleton : <CategoryPrediction comment={row} />),
     },
     {
       key: "decided_by",
       title: <span className="whitespace-nowrap">{t.columns.decidedBy}</span>,
-      width: 150,
+      width: 120,
       render: (_, row) => (isSkeletonRow(row) ? tagSkeleton : <DecisionSourceTag comment={row} />),
     },
     {
@@ -250,7 +250,7 @@ export function CommentTable() {
           columns={columns}
           dataSource={isLoadingRows ? SKELETON_ROWS : (data?.items ?? [])}
           locale={{ emptyText: t.empty }}
-          scroll={{ x: 1280, y: tableBodyHeight }}
+          scroll={{ x: 1170, y: tableBodyHeight }}
           onChange={(_, __, sorter, extra) => {
             if (extra.action !== "sort" || Array.isArray(sorter)) return;
             setOrder(sorter.order === "ascend" ? "asc" : "desc");

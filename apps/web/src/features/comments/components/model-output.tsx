@@ -173,12 +173,9 @@ function HeadPrediction({
   const { dict } = useI18n();
   if (!best) return "-";
   return (
-    <span className="inline-flex items-center gap-1">
-      <Tag color={colors[best.name] ?? "default"} title={best.name}>
-        {modelClassName(dict.comments.modelClasses, head, best.name)}
-      </Tag>
-      <span className="font-mono">{formatModelValue(best.probability)}</span>
-    </span>
+    <Tag color={colors[best.name] ?? "default"} title={best.name}>
+      {modelClassName(dict.comments.modelClasses, head, best.name)}
+    </Tag>
   );
 }
 

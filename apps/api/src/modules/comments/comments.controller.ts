@@ -1,5 +1,5 @@
 import { Body, Controller, Get, Param, Post, Put, Query } from '@nestjs/common';
-import type { CommentDto, CommentListResponse, CommentStatsResponse } from '@acms/shared';
+import type { CommentDto, CommentListResponse, CommentStatsResponse, CreateCommentsResponse } from '@acms/shared';
 import {
   parseCommentListQuery,
   parseCommentStatsDays,
@@ -9,6 +9,7 @@ import {
 import { CommentStatsService } from './comment-stats.service.js';
 import { CommentsService } from './comments.service.js';
 import { CreateCommentDto } from './dto/create-comment.dto.js';
+import { CreateCommentsDto } from './dto/create-comments.dto.js';
 import { ReviewCommentDto } from './dto/review-comment.dto.js';
 
 @Controller('comments')
@@ -31,6 +32,11 @@ export class CommentsController {
   @Post()
   create(@Body() body: CreateCommentDto): Promise<CommentDto> {
     return this.comments.create(body);
+  }
+
+  @Post('bulk')
+  createMany(@Body() body: CreateCommentsDto): Promise<CreateCommentsResponse> {
+    return this.comments.createMany(body.comments);
   }
 
   @Put(':id/review')

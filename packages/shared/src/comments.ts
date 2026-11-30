@@ -1,5 +1,6 @@
 export const COMMENT_CONTENT_MAX_LENGTH = 10_000;
 export const COMMENT_NICKNAME_MAX_LENGTH = 64;
+export const COMMENT_BULK_MAX_SIZE = 50;
 
 export const COMMENT_CATEGORIES = [
   'statement',
@@ -43,6 +44,14 @@ export interface ReviewCommentRequest {
 export interface CreateCommentRequest {
   nickname: string;
   content: string;
+}
+
+export interface CreateCommentsRequest {
+  comments: CreateCommentRequest[];
+}
+
+export interface CreateCommentsResponse {
+  items: CommentDto[];
 }
 
 export interface ModelOutputScore {

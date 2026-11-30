@@ -4,15 +4,19 @@ import {
   type CommentDto,
   type CommentListResponse,
   type CreateCommentRequest,
+  type CreateCommentsResponse,
   type ReviewCommentRequest,
 } from '@acms/shared';
 import { isUUID } from 'class-validator';
 import { NotFoundException, ValidationException } from '../../common/errors/app.exception.js';
+import { mapWithConcurrency } from '../../common/utils/map-with-concurrency.js';
 import { PrismaService } from '../../infrastructure/prisma/prisma.service.js';
 import type { Prisma } from '../../generated/prisma/client.js';
 import { ModerationService } from '../moderation/moderation.service.js';
 import { toCommentDto } from './comment.mapper.js';
 import type { CommentListParams } from './comment-input.js';
+
+const BULK_MODERATION_CONCURRENCY = 4;
 
 @Injectable()
 export class CommentsService {
@@ -25,6 +29,16 @@ export class CommentsService {
     const comment = await this.prisma.comment.create({ data: { nickname: request.nickname, content: request.content } });
     const moderated = await this.moderation.moderate(comment);
     return toCommentDto(moderated);
+  }
+
+  async createMany(requests: CreateCommentRequest[]): Promise<CreateCommentsResponse> {
+    const comments = await this.prisma.$transaction(
+      requests.map(({ nickname, content }) => this.prisma.comment.create({ data: { nickname, content } })),
+    );
+    const moderated = await mapWithConcurrency(comments, BULK_MODERATION_CONCURRENCY, (comment) =>
+      this.moderation.moderate(comment),
+    );
+    return { items: moderated.map(toCommentDto) };
   }
 
   async review(id: string, { label, category }: ReviewCommentRequest): Promise<CommentDto> {

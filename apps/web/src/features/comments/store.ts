@@ -1,13 +1,19 @@
 import {
   appDateKey,
+  COMMENT_BULK_MAX_SIZE,
   type CommentDto,
   type CommentSortOrder,
   type DecisionSource, DEFAULT_COMMENT_PAGE_SIZE, DEFAULT_COMMENT_SORT_ORDER } from "@acms/shared";
 import { create } from "zustand";
 
+export interface CommentDraftRow {
+  key: string;
+  nickname: string;
+  content: string;
+}
+
 interface CommentsUiState {
-  nicknameDraft: string;
-  draft: string;
+  draftRows: CommentDraftRow[];
   isCreateOpen: boolean;
   page: number;
   pageSize: number;
@@ -18,8 +24,9 @@ interface CommentsUiState {
   dateTo: string | null;
   detailComment: CommentDto | null;
   reviewComment: CommentDto | null;
-  setNicknameDraft: (nicknameDraft: string) => void;
-  setDraft: (draft: string) => void;
+  addDraftRow: () => void;
+  updateDraftRow: (key: string, patch: Partial<Omit<CommentDraftRow, "key">>) => void;
+  removeDraftRow: (key: string) => void;
   clearDraft: () => void;
   openCreate: () => void;
   closeCreate: () => void;
@@ -37,9 +44,15 @@ interface CommentsUiState {
 
 const today = appDateKey(new Date());
 
+let draftRowSequence = 0;
+
+function emptyDraftRow(): CommentDraftRow {
+  draftRowSequence += 1;
+  return { key: `draft-${draftRowSequence}`, nickname: "", content: "" };
+}
+
 export const useCommentsUiStore = create<CommentsUiState>()((set) => ({
-  nicknameDraft: "",
-  draft: "",
+  draftRows: [emptyDraftRow()],
   isCreateOpen: false,
   page: 1,
   pageSize: DEFAULT_COMMENT_PAGE_SIZE,
@@ -50,9 +63,18 @@ export const useCommentsUiStore = create<CommentsUiState>()((set) => ({
   dateTo: today,
   detailComment: null,
   reviewComment: null,
-  setNicknameDraft: (nicknameDraft) => set({ nicknameDraft }),
-  setDraft: (draft) => set({ draft }),
-  clearDraft: () => set({ nicknameDraft: "", draft: "" }),
+  addDraftRow: () =>
+    set((state) =>
+      state.draftRows.length >= COMMENT_BULK_MAX_SIZE ? {} : { draftRows: [...state.draftRows, emptyDraftRow()] },
+    ),
+  updateDraftRow: (key, patch) =>
+    set((state) => ({ draftRows: state.draftRows.map((row) => (row.key === key ? { ...row, ...patch } : row)) })),
+  removeDraftRow: (key) =>
+    set((state) => {
+      const draftRows = state.draftRows.filter((row) => row.key !== key);
+      return { draftRows: draftRows.length > 0 ? draftRows : [emptyDraftRow()] };
+    }),
+  clearDraft: () => set({ draftRows: [emptyDraftRow()] }),
   openCreate: () => set({ isCreateOpen: true }),
   closeCreate: () => set({ isCreateOpen: false }),
   setPagination: (page, pageSize) =>

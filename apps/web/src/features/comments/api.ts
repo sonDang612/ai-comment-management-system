@@ -4,7 +4,8 @@ import {
   type CommentListResponse,
   type CommentSortOrder,
   type DecisionSource,
-  type CreateCommentRequest,
+  type CreateCommentsRequest,
+  type CreateCommentsResponse,
   type ReviewCommentRequest,
 } from "@acms/shared";
 import { keepPreviousData, queryOptions, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -51,11 +52,11 @@ export function useComments(params: CommentListParams) {
   return useQuery(commentListQueryOptions(params));
 }
 
-export function useCreateComment() {
+export function useCreateComments() {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: (request: CreateCommentRequest) =>
-      apiClient.post<CommentDto>(COMMENTS_PATH, request),
+    mutationFn: (request: CreateCommentsRequest) =>
+      apiClient.post<CreateCommentsResponse>(`${COMMENTS_PATH}/bulk`, request),
     onSuccess: () => queryClient.invalidateQueries({ queryKey: commentKeys.lists() }),
   });
 }

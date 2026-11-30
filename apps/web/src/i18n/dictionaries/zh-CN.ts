@@ -100,6 +100,8 @@ const zhCN = {
   comments: {
     title: "评论管理",
     formTitle: "新建",
+    nicknameLabel: "昵称",
+    nicknamePlaceholder: "请输入昵称",
     contentLabel: "评论内容",
     contentPlaceholder: "请输入评论内容…",
     create: "新建",
@@ -180,6 +182,7 @@ const zhCN = {
       } as Record<string, string>,
     },
     columns: {
+      nickname: "昵称",
       content: "内容",
       topLogit: "最高得分",
       label: "审核标签",

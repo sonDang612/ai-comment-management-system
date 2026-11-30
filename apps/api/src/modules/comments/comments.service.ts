@@ -22,7 +22,7 @@ export class CommentsService {
   ) {}
 
   async create(request: CreateCommentRequest): Promise<CommentDto> {
-    const comment = await this.prisma.comment.create({ data: { content: request.content } });
+    const comment = await this.prisma.comment.create({ data: { nickname: request.nickname, content: request.content } });
     const moderated = await this.moderation.moderate(comment);
     return toCommentDto(moderated);
   }

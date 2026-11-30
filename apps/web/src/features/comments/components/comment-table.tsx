@@ -92,6 +92,18 @@ export function CommentTable() {
 
   const columns: TableColumnsType<CommentRow> = [
     {
+      key: "nickname",
+      title: t.columns.nickname,
+      width: 140,
+      fixed: "left",
+      render: (_, row) =>
+        isSkeletonRow(row) ? (
+          textSkeleton
+        ) : (
+          <Typography.Text className="break-all">{row.nickname ?? "-"}</Typography.Text>
+        ),
+    },
+    {
       key: "content",
       title: t.columns.content,
       width: 320,
@@ -238,7 +250,7 @@ export function CommentTable() {
           columns={columns}
           dataSource={isLoadingRows ? SKELETON_ROWS : (data?.items ?? [])}
           locale={{ emptyText: t.empty }}
-          scroll={{ x: 1140, y: tableBodyHeight }}
+          scroll={{ x: 1280, y: tableBodyHeight }}
           onChange={(_, __, sorter, extra) => {
             if (extra.action !== "sort" || Array.isArray(sorter)) return;
             setOrder(sorter.order === "ascend" ? "asc" : "desc");

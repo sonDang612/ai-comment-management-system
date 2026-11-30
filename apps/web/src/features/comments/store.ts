@@ -6,6 +6,7 @@ import {
 import { create } from "zustand";
 
 interface CommentsUiState {
+  nicknameDraft: string;
   draft: string;
   isCreateOpen: boolean;
   page: number;
@@ -17,6 +18,7 @@ interface CommentsUiState {
   dateTo: string | null;
   detailComment: CommentDto | null;
   reviewComment: CommentDto | null;
+  setNicknameDraft: (nicknameDraft: string) => void;
   setDraft: (draft: string) => void;
   clearDraft: () => void;
   openCreate: () => void;
@@ -36,6 +38,7 @@ interface CommentsUiState {
 const today = appDateKey(new Date());
 
 export const useCommentsUiStore = create<CommentsUiState>()((set) => ({
+  nicknameDraft: "",
   draft: "",
   isCreateOpen: false,
   page: 1,
@@ -47,8 +50,9 @@ export const useCommentsUiStore = create<CommentsUiState>()((set) => ({
   dateTo: today,
   detailComment: null,
   reviewComment: null,
+  setNicknameDraft: (nicknameDraft) => set({ nicknameDraft }),
   setDraft: (draft) => set({ draft }),
-  clearDraft: () => set({ draft: "" }),
+  clearDraft: () => set({ nicknameDraft: "", draft: "" }),
   openCreate: () => set({ isCreateOpen: true }),
   closeCreate: () => set({ isCreateOpen: false }),
   setPagination: (page, pageSize) =>

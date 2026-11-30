@@ -1,4 +1,5 @@
 export const COMMENT_CONTENT_MAX_LENGTH = 10_000;
+export const COMMENT_NICKNAME_MAX_LENGTH = 64;
 
 export const COMMENT_CATEGORIES = [
   'statement',
@@ -40,6 +41,7 @@ export interface ReviewCommentRequest {
 }
 
 export interface CreateCommentRequest {
+  nickname: string;
   content: string;
 }
 
@@ -61,6 +63,7 @@ export interface CommentModelOutput {
 
 export interface CommentDto {
   id: string;
+  nickname: string | null;
   content: string;
   category: CommentCategory | null;
   reason: string | null;

@@ -138,6 +138,9 @@ function CommentDetail({ comment }: { comment: CommentDto }) {
   return (
     <>
       <dl className="!m-0 divide-y divide-border overflow-hidden rounded-lg border border-border">
+        <SummaryRow label={t.columns.nickname}>
+          <span className="break-all">{comment.nickname ?? "-"}</span>
+        </SummaryRow>
         <SummaryRow label={t.columns.content}>
           <span className="whitespace-pre-wrap break-all text-[15px]">{comment.content || "-"}</span>
         </SummaryRow>

@@ -96,6 +96,8 @@ const en: Dictionary = {
   comments: {
     title: "Comment management",
     formTitle: "Create",
+    nicknameLabel: "Nickname",
+    nicknamePlaceholder: "Enter a nickname",
     contentLabel: "Comment",
     contentPlaceholder: "Write a comment…",
     create: "Create",
@@ -176,6 +178,7 @@ const en: Dictionary = {
       },
     },
     columns: {
+      nickname: "Nickname",
       content: "Content",
       topLogit: "Top logit",
       label: "Label",

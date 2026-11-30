@@ -39,6 +39,7 @@ function toModelOutput(aiScores: unknown): CommentModelOutput | null {
 export function toCommentDto(comment: Comment): CommentDto {
   return {
     id: comment.id,
+    nickname: comment.nickname,
     content: comment.content,
     category: toCategory(comment.category),
     reason: comment.reason,

@@ -1,9 +1,12 @@
 import {
   appDateKey,
+  categoryMatchesLabel,
   COMMENT_BULK_MAX_SIZE,
+  type CommentCategory,
   type CommentDto,
   type CommentSortOrder,
-  type DecisionSource, DEFAULT_COMMENT_PAGE_SIZE, DEFAULT_COMMENT_SORT_ORDER } from "@acms/shared";
+  type DecisionSource,
+  type ModerationLabel, DEFAULT_COMMENT_PAGE_SIZE, DEFAULT_COMMENT_SORT_ORDER } from "@acms/shared";
 import { create } from "zustand";
 
 export interface CommentDraftRow {
@@ -20,6 +23,8 @@ interface CommentsUiState {
   search: string;
   order: CommentSortOrder;
   decidedBy: DecisionSource | null;
+  label: ModerationLabel | null;
+  category: CommentCategory | null;
   dateFrom: string | null;
   dateTo: string | null;
   detailComment: CommentDto | null;
@@ -34,6 +39,8 @@ interface CommentsUiState {
   setSearch: (search: string) => void;
   setOrder: (order: CommentSortOrder) => void;
   setDecidedBy: (decidedBy: DecisionSource | null) => void;
+  setLabel: (label: ModerationLabel | null) => void;
+  setCategory: (category: CommentCategory | null) => void;
   setDateRange: (dateFrom: string | null, dateTo: string | null) => void;
   showFirstPage: () => void;
   openDetail: (comment: CommentDto) => void;
@@ -59,6 +66,8 @@ export const useCommentsUiStore = create<CommentsUiState>()((set) => ({
   search: "",
   order: DEFAULT_COMMENT_SORT_ORDER,
   decidedBy: null,
+  label: null,
+  category: null,
   dateFrom: today,
   dateTo: today,
   detailComment: null,
@@ -82,6 +91,13 @@ export const useCommentsUiStore = create<CommentsUiState>()((set) => ({
   setSearch: (search) => set((state) => (state.search === search ? {} : { search, page: 1 })),
   setOrder: (order) => set((state) => (state.order === order ? {} : { order, page: 1 })),
   setDecidedBy: (decidedBy) => set((state) => (state.decidedBy === decidedBy ? {} : { decidedBy, page: 1 })),
+  setLabel: (label) =>
+    set((state) => {
+      if (state.label === label) return {};
+      const keepsCategory = label === null || state.category === null || categoryMatchesLabel(state.category, label);
+      return { label, category: keepsCategory ? state.category : null, page: 1 };
+    }),
+  setCategory: (category) => set((state) => (state.category === category ? {} : { category, page: 1 })),
   setDateRange: (dateFrom, dateTo) =>
     set((state) => (state.dateFrom === dateFrom && state.dateTo === dateTo ? {} : { dateFrom, dateTo, page: 1 })),
   showFirstPage: () => set({ page: 1 }),

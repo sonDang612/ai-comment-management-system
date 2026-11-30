@@ -118,6 +118,8 @@ const zhCN = {
     searchLabel: "搜索评论",
     searchPlaceholder: "搜索评论内容",
     decidedByPlaceholder: "选择判定方",
+    labelPlaceholder: "选择审核标签",
+    categoryPlaceholder: "选择评论类别",
     dateFrom: "开始日期",
     dateTo: "结束日期",
     dateRangeLabel: "提交日期范围",

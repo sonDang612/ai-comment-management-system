@@ -4,8 +4,12 @@ import {
   startOfAppDateKey,
   COMMENT_SEARCH_MAX_LENGTH,
   COMMENT_SORT_ORDERS,
+  COMMENT_CATEGORIES,
   DECISION_SOURCES,
+  MODERATION_LABELS,
+  type CommentCategory,
   type DecisionSource,
+  type ModerationLabel,
   type CommentSortOrder,
   DEFAULT_COMMENT_SORT_ORDER,
   DEFAULT_COMMENT_PAGE_SIZE,
@@ -21,6 +25,8 @@ export interface CommentListParams {
   search: string | undefined;
   order: CommentSortOrder;
   decidedBy: DecisionSource | undefined;
+  label: ModerationLabel | undefined;
+  category: CommentCategory | undefined;
   createdFrom: Date | undefined;
   createdBefore: Date | undefined;
 }
@@ -31,6 +37,8 @@ export interface RawCommentListQuery {
   q?: string;
   order?: string;
   decided_by?: string;
+  label?: string;
+  category?: string;
   from?: string;
   to?: string;
 }
@@ -69,15 +77,15 @@ function parseSortOrder(raw: string | undefined): CommentSortOrder {
   return order;
 }
 
-function parseDecisionSource(raw: string | undefined): DecisionSource | undefined {
+function parseOneOf<T extends string>(field: string, allowed: readonly T[], raw: string | undefined): T | undefined {
   if (raw === undefined || raw === '') return undefined;
-  const source = DECISION_SOURCES.find((item) => item === raw);
-  if (source === undefined) {
-    throw new ValidationException(`decided_by must be one of ${DECISION_SOURCES.join(', ')}`, [
-      { field: 'decided_by', rule: 'one_of', allowed: [...DECISION_SOURCES] },
+  const value = allowed.find((item) => item === raw);
+  if (value === undefined) {
+    throw new ValidationException(`${field} must be one of ${allowed.join(', ')}`, [
+      { field, rule: 'one_of', allowed: [...allowed] },
     ]);
   }
-  return source;
+  return value;
 }
 
 const MILLISECONDS_PER_DAY = 86_400_000;
@@ -117,7 +125,9 @@ export function parseCommentListQuery(query: RawCommentListQuery): CommentListPa
     pageSize: parsePositiveInt('page_size', query.page_size, DEFAULT_COMMENT_PAGE_SIZE, MAX_COMMENT_PAGE_SIZE),
     search: parseSearch(query.q),
     order: parseSortOrder(query.order),
-    decidedBy: parseDecisionSource(query.decided_by),
+    decidedBy: parseOneOf('decided_by', DECISION_SOURCES, query.decided_by),
+    label: parseOneOf('label', MODERATION_LABELS, query.label),
+    category: parseOneOf('category', COMMENT_CATEGORIES, query.category),
     ...parseCreatedRange(query),
   };
 }

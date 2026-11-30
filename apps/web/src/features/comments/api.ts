@@ -1,9 +1,11 @@
 import {
   API_V1_PREFIX,
+  type CommentCategory,
   type CommentDto,
   type CommentListResponse,
   type CommentSortOrder,
   type DecisionSource,
+  type ModerationLabel,
   type CreateCommentsRequest,
   type CreateCommentsResponse,
   type ReviewCommentRequest,
@@ -19,6 +21,8 @@ export interface CommentListParams {
   search?: string;
   order: CommentSortOrder;
   decidedBy?: DecisionSource;
+  label?: ModerationLabel;
+  category?: CommentCategory;
   dateFrom?: string;
   dateTo?: string;
 }
@@ -40,6 +44,8 @@ export function commentListQueryOptions(params: CommentListParams) {
           q: params.search,
           order: params.order,
           decided_by: params.decidedBy,
+          label: params.label,
+          category: params.category,
           from: params.dateFrom,
           to: params.dateTo,
         },

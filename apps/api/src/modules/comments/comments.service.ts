@@ -62,10 +62,21 @@ export class CommentsService {
     search,
     order,
     decidedBy,
+    label,
+    category,
     createdFrom,
     createdBefore,
   }: CommentListParams): Promise<CommentListResponse> {
+    const effectiveFilters: Prisma.CommentWhereInput[] = [
+      ...(label === undefined
+        ? []
+        : [{ OR: [{ reviewedLabel: label }, { reviewedLabel: null, predictedLabel: label }] }]),
+      ...(category === undefined
+        ? []
+        : [{ OR: [{ reviewedCategory: category }, { reviewedCategory: null, predictedCategory: category }] }]),
+    ];
     const where: Prisma.CommentWhereInput = {
+      ...(effectiveFilters.length === 0 ? {} : { AND: effectiveFilters }),
       ...(search === undefined ? {} : { content: { contains: search, mode: 'insensitive' } }),
       ...(decidedBy === undefined ? {} : { decidedBy }),
       ...(createdFrom === undefined && createdBefore === undefined

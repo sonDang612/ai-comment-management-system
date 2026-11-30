@@ -98,6 +98,8 @@ export interface CommentListQuery {
   q?: string;
   order?: CommentSortOrder;
   decided_by?: DecisionSource;
+  label?: ModerationLabel;
+  category?: CommentCategory;
   from?: string;
   to?: string;
 }

@@ -114,6 +114,8 @@ const en: Dictionary = {
     searchLabel: "Search comments",
     searchPlaceholder: "Search comment content",
     decidedByPlaceholder: "Select decision maker",
+    labelPlaceholder: "Select label",
+    categoryPlaceholder: "Select category",
     dateFrom: "From date",
     dateTo: "To date",
     dateRangeLabel: "Submission date range",

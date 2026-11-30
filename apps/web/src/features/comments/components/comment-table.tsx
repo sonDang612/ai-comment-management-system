@@ -1,11 +1,16 @@
 "use client";
 
 import {
+  categoryMatchesLabel,
+  COMMENT_CATEGORIES,
   COMMENT_PAGE_SIZES,
   COMMENT_SEARCH_MAX_LENGTH,
+  type CommentCategory,
   type CommentDto,
   DECISION_SOURCES,
   type DecisionSource,
+  MODERATION_LABELS,
+  type ModerationLabel,
 } from "@acms/shared";
 import { Alert, Button, DatePicker, Input, Select, Skeleton, Table, type TableColumnsType, Typography } from "antd";
 import type { SortOrder } from "antd/es/table/interface";
@@ -69,6 +74,10 @@ export function CommentTable() {
   const setOrder = useCommentsUiStore((state) => state.setOrder);
   const decidedBy = useCommentsUiStore((state) => state.decidedBy);
   const setDecidedBy = useCommentsUiStore((state) => state.setDecidedBy);
+  const label = useCommentsUiStore((state) => state.label);
+  const setLabel = useCommentsUiStore((state) => state.setLabel);
+  const category = useCommentsUiStore((state) => state.category);
+  const setCategory = useCommentsUiStore((state) => state.setCategory);
   const dateFrom = useCommentsUiStore((state) => state.dateFrom);
   const dateTo = useCommentsUiStore((state) => state.dateTo);
   const setDateRange = useCommentsUiStore((state) => state.setDateRange);
@@ -80,6 +89,8 @@ export function CommentTable() {
     search: search || undefined,
     order,
     decidedBy: decidedBy ?? undefined,
+    label: label ?? undefined,
+    category: category ?? undefined,
     dateFrom: dateFrom ?? undefined,
     dateTo: dateTo ?? undefined,
   });
@@ -206,6 +217,30 @@ export function CommentTable() {
             aria-label={t.columns.decidedBy}
             options={DECISION_SOURCES.map((source) => ({ value: source, label: t.decisionSources[source] ?? source }))}
             className="!w-48"
+          />
+          <Select<ModerationLabel>
+            allowClear
+            value={label ?? undefined}
+            onChange={(value) => setLabel(value ?? null)}
+            placeholder={t.labelPlaceholder}
+            aria-label={t.columns.label}
+            options={MODERATION_LABELS.map((item) => ({
+              value: item,
+              label: t.modelClasses.label[item] ?? item,
+            }))}
+            className="!w-36"
+          />
+          <Select<CommentCategory>
+            allowClear
+            showSearch={{ optionFilterProp: "label" }}
+            value={category ?? undefined}
+            onChange={(value) => setCategory(value ?? null)}
+            placeholder={t.categoryPlaceholder}
+            aria-label={t.columns.category}
+            options={COMMENT_CATEGORIES.filter((item) => label === null || categoryMatchesLabel(item, label)).map(
+              (item) => ({ value: item, label: t.modelClasses.category[item] ?? item }),
+            )}
+            className="!w-40"
           />
           <DatePicker.RangePicker
             value={[toDayjs(dateFrom), toDayjs(dateTo)]}

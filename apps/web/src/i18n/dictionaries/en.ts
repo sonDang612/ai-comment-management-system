@@ -112,7 +112,7 @@ const en: Dictionary = {
     refresh: "Refresh",
     empty: "No comments yet",
     searchLabel: "Search comments",
-    searchPlaceholder: "Search comment content",
+    searchPlaceholder: "Search nickname or content",
     decidedByPlaceholder: "Select decision maker",
     labelPlaceholder: "Select label",
     categoryPlaceholder: "Select category",

@@ -77,7 +77,14 @@ export class CommentsService {
     ];
     const where: Prisma.CommentWhereInput = {
       ...(effectiveFilters.length === 0 ? {} : { AND: effectiveFilters }),
-      ...(search === undefined ? {} : { content: { contains: search, mode: 'insensitive' } }),
+      ...(search === undefined
+        ? {}
+        : {
+            OR: [
+              { content: { contains: search, mode: 'insensitive' } },
+              { nickname: { contains: search, mode: 'insensitive' } },
+            ],
+          }),
       ...(decidedBy === undefined ? {} : { decidedBy }),
       ...(createdFrom === undefined && createdBefore === undefined
         ? {}

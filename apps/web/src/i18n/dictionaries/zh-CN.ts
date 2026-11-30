@@ -116,7 +116,7 @@ const zhCN = {
     refresh: "刷新",
     empty: "暂无评论",
     searchLabel: "搜索评论",
-    searchPlaceholder: "搜索评论内容",
+    searchPlaceholder: "搜索昵称或评论内容",
     decidedByPlaceholder: "选择判定方",
     labelPlaceholder: "选择审核标签",
     categoryPlaceholder: "选择评论类别",

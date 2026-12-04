@@ -168,7 +168,8 @@ pnpm db:status
   comes from the category head and the reason is a fixed Simplified Chinese text per category
   (`modules/moderation/analysis/moderation-labels.ts`). The raw TEI scores are stored in `comments.ai_scores`
   (even below the threshold) and returned as `model_output` with the per-head probabilities. A legacy 3-class model (`valid` / `question` / `invalid`)
-  is still accepted; its `category` is `question` or `null`. Rule violations store `category: null`. There is no
+  is still accepted; its `category` is `question` or `null`. Rule violations store `category: null`. The text sent to TEI is first normalized like the training input (`model-input.ts`, mirrors
+  `acms_ai.training.text`). There is no
   prompt, so the comment cannot carry instructions.
 - `stub`: marks every comment that passes the rules as valid. Allowed only when `APP_ENV` is `local`, `test` or
   `development`; the API refuses to start otherwise.

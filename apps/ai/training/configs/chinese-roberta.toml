@@ -14,22 +14,27 @@ precision = "auto"
 
 [training]
 output_dir = "training/outputs/chinese-roberta-v1"
-# 16 fits a 4 GB GPU with fp16 and max_seq_length 256 (each batch is padded to its longest comment).
+# 16 fits a 4 GB GPU with fp16 and max_seq_length 128 (each batch is padded to its longest comment).
 batch_size = 16
 gradient_accumulation_steps = 1
 learning_rate = 2e-5
 epochs = 4
 # BERT reads at most 512 tokens; Chinese text is about one token per character.
-max_seq_length = 256
+max_seq_length = 128
 warmup_ratio = 0.1
 weight_decay = 0.01
 lr_scheduler = "linear"
 max_grad_norm = 1.0
+# Category head loss weights from the train split: sqrt(largest category count / category count), capped at
+# max_category_weight, then rescaled so the average weight per record is 1. "none" disables it. The label head
+# (valid / invalid) is never weighted, so its confidence stays comparable to the thresholds.
+category_weighting = "sqrt_inverse"
+max_category_weight = 10.0
 logging_steps = 10
 # The best checkpoint is chosen by macro F1 on the validation split.
-eval_steps = 100
+eval_steps = 500
 save_total_limit = 2
-early_stopping_patience = 3
+early_stopping_patience = 2
 seed = 42
 
 [data]

@@ -1,10 +1,12 @@
 import logging
-from collections.abc import Sequence
+import math
+from collections import Counter
+from collections.abc import Callable, Sequence
 from importlib.metadata import PackageNotFoundError, version
 from typing import Any
 
 from acms_ai.training.artifacts import utc_timestamp, write_json
-from acms_ai.training.config import FineTuneConfig
+from acms_ai.training.config import FineTuneConfig, TrainingSettings
 from acms_ai.training.dataset import LabeledComment
 from acms_ai.training.errors import TrainingConfigError
 from acms_ai.training.labels import CATEGORIES, CATEGORY_SLICE, LABEL_SLICE, LABELS, OUTPUT_NAMES
@@ -12,6 +14,7 @@ from acms_ai.training.metrics import classification_metrics
 from acms_ai.training.model_loading import load_base_classifier, load_tokenizer, resolve_precision
 from acms_ai.training.run import RunDirectory
 from acms_ai.training.splitting import SplitDirectory
+from acms_ai.training.text import normalize_model_input
 
 logger = logging.getLogger(__name__)
 
@@ -52,7 +55,9 @@ def encode_records(
     label_ids = {label: index for index, label in enumerate(LABELS)}
     category_ids = {category: index for index, category in enumerate(CATEGORIES)}
     encoded = tokenizer(
-        [record.content for record in records], truncation=True, max_length=max_length
+        [normalize_model_input(record.content) for record in records],
+        truncation=True,
+        max_length=max_length,
     )
     return [
         {key: values[row] for key, values in encoded.items()}
@@ -61,14 +66,44 @@ def encode_records(
     ]
 
 
-def two_head_loss(outputs: Any, labels: Any, num_items_in_batch: Any = None) -> Any:
-    from torch.nn.functional import cross_entropy
+def category_loss_weights(
+    records: Sequence[LabeledComment], settings: TrainingSettings
+) -> dict[str, float] | None:
+    if settings.category_weighting == "none":
+        return None
+    counts = Counter(record.category for record in records)
+    largest = max(counts.values())
+    raw = {
+        category: min(math.sqrt(largest / counts[category]), settings.max_category_weight)
+        if counts[category]
+        else settings.max_category_weight
+        for category in CATEGORIES
+    }
+    mean_weight = sum(raw[category] * counts[category] for category in CATEGORIES) / len(records)
+    return {category.value: raw[category] / mean_weight for category in CATEGORIES}
 
-    logits = outputs["logits"].float()
-    label_loss = cross_entropy(logits[:, LABEL_SLICE], labels[:, 0], reduction="sum")
-    category_loss = cross_entropy(logits[:, CATEGORY_SLICE], labels[:, 1], reduction="sum")
-    divisor = num_items_in_batch if num_items_in_batch is not None else labels.shape[0] * HEAD_COUNT
-    return (label_loss + category_loss) / divisor
+
+def build_two_head_loss(category_weights: Sequence[float] | None) -> Callable[..., Any]:
+    def two_head_loss(outputs: Any, labels: Any, num_items_in_batch: Any = None) -> Any:
+        import torch
+        from torch.nn.functional import cross_entropy
+
+        logits = outputs["logits"].float()
+        weight = (
+            None
+            if category_weights is None
+            else torch.tensor(category_weights, dtype=logits.dtype, device=logits.device)
+        )
+        label_loss = cross_entropy(logits[:, LABEL_SLICE], labels[:, 0], reduction="sum")
+        category_loss = cross_entropy(
+            logits[:, CATEGORY_SLICE], labels[:, 1], weight=weight, reduction="sum"
+        )
+        divisor = (
+            num_items_in_batch if num_items_in_batch is not None else labels.shape[0] * HEAD_COUNT
+        )
+        return (label_loss + category_loss) / divisor
+
+    return two_head_loss
 
 
 def head_metrics(prediction: Any) -> dict[str, float]:
@@ -115,6 +150,9 @@ def train(config: FineTuneConfig, *, force: bool = False, resume: bool = False) 
     tokenizer.model_max_length = settings.max_seq_length
     train_dataset = encode_records(tokenizer, train_records, settings.max_seq_length)
     validation_dataset = encode_records(tokenizer, validation_records, settings.max_seq_length)
+    category_weights = category_loss_weights(train_records, settings)
+    if category_weights is not None:
+        logger.info("Category loss weights: %s", category_weights)
 
     model = load_base_classifier(config.model)
     counts = parameter_counts(model)
@@ -159,7 +197,9 @@ def train(config: FineTuneConfig, *, force: bool = False, resume: bool = False) 
         processing_class=tokenizer,
         data_collator=DataCollatorWithPadding(tokenizer),
         compute_metrics=head_metrics,
-        compute_loss_func=two_head_loss,
+        compute_loss_func=build_two_head_loss(
+            None if category_weights is None else [category_weights[c.value] for c in CATEGORIES]
+        ),
         callbacks=callbacks,
     )
     train_result = trainer.train(resume_from_checkpoint=True if resume else None)
@@ -184,6 +224,7 @@ def train(config: FineTuneConfig, *, force: bool = False, resume: bool = False) 
                 "manifest_sha256": split_dir.fingerprint,
                 "label_counts": split_dir.manifest["label_counts"],
             },
+            "category_loss_weights": category_weights,
             "parameters": counts,
             "best_checkpoint": trainer.state.best_model_checkpoint,
             "train_metrics": train_result.metrics,

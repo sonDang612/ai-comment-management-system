@@ -1,10 +1,13 @@
 import {
   API_V1_PREFIX,
+  type CommentCategory,
   type CommentDto,
   type CommentListResponse,
   type CommentSortOrder,
   type DecisionSource,
-  type CreateCommentRequest,
+  type ModerationLabel,
+  type CreateCommentsRequest,
+  type CreateCommentsResponse,
   type ReviewCommentRequest,
 } from "@acms/shared";
 import { keepPreviousData, queryOptions, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -18,6 +21,8 @@ export interface CommentListParams {
   search?: string;
   order: CommentSortOrder;
   decidedBy?: DecisionSource;
+  label?: ModerationLabel;
+  category?: CommentCategory;
   dateFrom?: string;
   dateTo?: string;
 }
@@ -39,6 +44,8 @@ export function commentListQueryOptions(params: CommentListParams) {
           q: params.search,
           order: params.order,
           decided_by: params.decidedBy,
+          label: params.label,
+          category: params.category,
           from: params.dateFrom,
           to: params.dateTo,
         },
@@ -51,11 +58,11 @@ export function useComments(params: CommentListParams) {
   return useQuery(commentListQueryOptions(params));
 }
 
-export function useCreateComment() {
+export function useCreateComments() {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: (request: CreateCommentRequest) =>
-      apiClient.post<CommentDto>(COMMENTS_PATH, request),
+    mutationFn: (request: CreateCommentsRequest) =>
+      apiClient.post<CreateCommentsResponse>(`${COMMENTS_PATH}/bulk`, request),
     onSuccess: () => queryClient.invalidateQueries({ queryKey: commentKeys.lists() }),
   });
 }

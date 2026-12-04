@@ -64,6 +64,12 @@ One JSON object per line (UTF-8). Unknown fields are ignored.
 | `category`                | yes      | One category below. Target of the category head                                       |
 | `comment_id`, `site_code` | no       | Used to detect duplicates and leakage, and copied into prediction files               |
 
+Before tokenization, training and evaluation pass `content` through `acms_ai.training.text.normalize_model_input`
+(NFKC, invisible format characters removed, every whitespace run including line breaks collapsed to one space). The API
+applies the same function (`modules/moderation/analysis/model-input.ts`) before it calls TEI, so full-width punctuation
+and line breaks look the same in training and in production. Keep both implementations identical. The raw files keep
+the original text.
+
 `label` and `category` are two **independent** targets: neither is derived from the other, and both are given in
 every record. Categories (`acms_ai.training.labels.CommentCategory`, mirrored by `COMMENT_CATEGORIES` in
 `packages/shared`):
@@ -147,7 +153,10 @@ How it works:
   that TEI serves it as a standard model: `id2label` = `label:valid`, `label:invalid`, then `category:<name>` for
   every category. The loss is the cross-entropy of the label head plus the cross-entropy of the category head, each
   with its own softmax, so the heads are trained independently. The best checkpoint maximizes the mean of both
-  macro F1 scores on validation. There is no prompt: the comment text is the only input, truncated to
+  macro F1 scores on validation. With `category_weighting = "sqrt_inverse"` (the shipped config), each category in the
+  category head loss is weighted by `sqrt(largest category count / category count)` on the train split, capped at
+  `max_category_weight` and rescaled to an average of 1 per record, so rare categories are not ignored. The label head
+  is never weighted. The weights are logged and saved in `training_config.json`; `"none"` turns them off. There is no prompt: the comment text is the only input, truncated to
   `max_seq_length` tokens, so instructions inside a comment cannot change the task.
 - The result is a standard Hugging Face folder (`config.json`, `model.safetensors`, `tokenizer.json` …) that TEI
   serves as is. The base model download stays in the Hugging Face cache (or `cache_dir`).

@@ -1,4 +1,6 @@
 export const COMMENT_CONTENT_MAX_LENGTH = 10_000;
+export const COMMENT_NICKNAME_MAX_LENGTH = 64;
+export const COMMENT_BULK_MAX_SIZE = 50;
 
 export const COMMENT_CATEGORIES = [
   'statement',
@@ -40,7 +42,16 @@ export interface ReviewCommentRequest {
 }
 
 export interface CreateCommentRequest {
+  nickname: string;
   content: string;
+}
+
+export interface CreateCommentsRequest {
+  comments: CreateCommentRequest[];
+}
+
+export interface CreateCommentsResponse {
+  items: CommentDto[];
 }
 
 export interface ModelOutputScore {
@@ -61,6 +72,7 @@ export interface CommentModelOutput {
 
 export interface CommentDto {
   id: string;
+  nickname: string | null;
   content: string;
   category: CommentCategory | null;
   reason: string | null;
@@ -86,6 +98,8 @@ export interface CommentListQuery {
   q?: string;
   order?: CommentSortOrder;
   decided_by?: DecisionSource;
+  label?: ModerationLabel;
+  category?: CommentCategory;
   from?: string;
   to?: string;
 }

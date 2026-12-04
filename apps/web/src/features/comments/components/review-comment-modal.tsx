@@ -47,15 +47,17 @@ function ReviewForm({ comment, onDone }: { comment: CommentDto; onDone: () => vo
   const { message } = App.useApp();
   const reviewComment = useReviewComment();
   const [label, setLabel] = useState<ModerationLabel>(() => initialLabel(comment));
-  const [category, setCategory] = useState<CommentCategory | null>(() => initialCategory(comment, label));
+  const [categoryByLabel, setCategoryByLabel] = useState<Partial<Record<ModerationLabel, CommentCategory | null>>>(
+    () => ({ [label]: initialCategory(comment, label) }),
+  );
+  const category = categoryByLabel[label] ?? null;
   const categoryOptions = COMMENT_CATEGORIES.filter((item) => categoryMatchesLabel(item, label)).map((item) => ({
     value: item,
     label: modelClassName(names, "category", item),
   }));
 
-  const changeLabel = (next: ModerationLabel) => {
-    setLabel(next);
-    if (category && !categoryMatchesLabel(category, next)) setCategory(null);
+  const setCategory = (next: CommentCategory) => {
+    setCategoryByLabel((current) => ({ ...current, [label]: next }));
   };
 
   const submit = () => {
@@ -102,7 +104,7 @@ function ReviewForm({ comment, onDone }: { comment: CommentDto; onDone: () => vo
           <span className="text-sm font-medium">{t.label}</span>
           <Radio.Group
             value={label}
-            onChange={(event) => changeLabel(event.target.value as ModerationLabel)}
+            onChange={(event) => setLabel(event.target.value as ModerationLabel)}
             optionType="button"
             buttonStyle="solid"
             options={MODERATION_LABELS.map((item) => ({ value: item, label: modelClassName(names, "label", item) }))}

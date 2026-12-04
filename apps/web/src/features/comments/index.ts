@@ -1,4 +1,4 @@
-export { commentKeys, commentListQueryOptions, useComments, useCreateComment, useReviewComment } from "./api";
+export { commentKeys, commentListQueryOptions, useComments, useCreateComments, useReviewComment } from "./api";
 export { CommentDetailModal } from "./components/comment-detail-modal";
 export { CreateCommentModal } from "./components/comment-form";
 export { CommentTable } from "./components/comment-table";

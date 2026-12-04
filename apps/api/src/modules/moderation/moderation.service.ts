@@ -1,6 +1,6 @@
 import { Inject, Injectable, Logger } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
-import type { AiCommentAnalysis, DecisionSource, ModelOutputScore } from '@acms/shared';
+import type { AiCommentAnalysis, DecisionSource, ModelOutputScore, ModerationLabel } from '@acms/shared';
 import type { Env } from '../../config/env.js';
 import { PrismaService } from '../../infrastructure/prisma/prisma.service.js';
 import { type Comment, Prisma } from '../../generated/prisma/client.js';
@@ -57,7 +57,7 @@ export class ModerationService {
         this.logger.log(
           `AI confidence ${analysis.confidence.toFixed(2)} is below ${this.confidenceThreshold} for comment ${comment.id}, it stays unchecked`,
         );
-        return this.saveScores(comment, scores);
+        return this.saveScores(comment, analysis, scores);
       }
       return this.saveResult(comment, analysis, scores, 'ai_model');
     } catch (error) {
@@ -74,9 +74,16 @@ export class ModerationService {
     return scores === null ? Prisma.DbNull : scores.map(({ label, score }) => ({ label, score }));
   }
 
-  private saveScores(comment: Comment, scores: ModelOutputScore[] | null): Promise<Comment> {
+  private predictionColumns(analysis: AiCommentAnalysis): { predictedLabel: ModerationLabel; predictedCategory: string | null } {
+    return { predictedLabel: analysis.is_valid ? 'valid' : 'invalid', predictedCategory: analysis.category };
+  }
+
+  private saveScores(comment: Comment, analysis: AiCommentAnalysis, scores: ModelOutputScore[] | null): Promise<Comment> {
     if (scores === null) return Promise.resolve(comment);
-    return this.prisma.comment.update({ where: { id: comment.id }, data: { aiScores: this.toScoresColumn(scores) } });
+    return this.prisma.comment.update({
+      where: { id: comment.id },
+      data: { aiScores: this.toScoresColumn(scores), ...this.predictionColumns(analysis) },
+    });
   }
 
   private saveResult(
@@ -91,6 +98,7 @@ export class ModerationService {
         category: result.category,
         reason: result.reason,
         aiScores: this.toScoresColumn(scores),
+        ...this.predictionColumns(result),
         decidedBy,
         moderatedAt: new Date(),
       },

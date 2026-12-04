@@ -8,6 +8,7 @@ from pydantic import BaseModel, ConfigDict, Field, ValidationError
 from acms_ai.training.errors import TrainingConfigError
 
 Precision = Literal["auto", "bf16", "fp16", "fp32"]
+CategoryWeighting = Literal["none", "sqrt_inverse"]
 ResolvedPrecision = Literal["bf16", "fp16", "fp32"]
 MAX_BERT_SEQUENCE_LENGTH = 512
 
@@ -35,6 +36,8 @@ class TrainingSettings(StrictModel):
     weight_decay: float = Field(default=0.01, ge=0.0)
     lr_scheduler: str = "linear"
     max_grad_norm: float = Field(default=1.0, gt=0.0)
+    category_weighting: CategoryWeighting = "none"
+    max_category_weight: float = Field(default=10.0, ge=1.0)
     logging_steps: int = Field(default=10, ge=1)
     eval_steps: int = Field(default=100, ge=1)
     save_total_limit: int = Field(default=2, ge=1)
